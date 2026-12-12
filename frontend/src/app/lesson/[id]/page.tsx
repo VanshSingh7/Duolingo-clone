@@ -2,19 +2,31 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 import { Button } from "@/components/ui";
 import { useMe } from "@/hooks/useMe";
 import { fetchLesson } from "@/lib/api";
-import { getToken } from "@/lib/auth-token";
+import { getToken, useHasToken } from "@/lib/auth-token";
 import { useLessonStore } from "@/stores/lessonStore";
 
-export default function LessonPage() {
+function LessonLoadingFallback() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg-primary)]">
+      <div className="h-10 w-10 rounded-full border-4 border-[var(--duo-green)] border-t-transparent animate-spin" />
+      <p className="text-sm font-extrabold text-[var(--text-secondary)]">
+        Preparing your lesson...
+      </p>
+    </div>
+  );
+}
+
+function LessonPageInner() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const lessonId = Number(params.id);
 
+  const hasToken = useHasToken();
   const { data: me } = useMe();
   const startLesson = useLessonStore((s) => s.startLesson);
   const reset = useLessonStore((s) => s.reset);
@@ -33,7 +45,7 @@ export default function LessonPage() {
   } = useQuery({
     queryKey: ["lesson", lessonId],
     queryFn: () => fetchLesson(lessonId),
-    enabled: Number.isFinite(lessonId) && lessonId > 0 && Boolean(getToken()),
+    enabled: Number.isFinite(lessonId) && lessonId > 0 && hasToken,
   });
 
   useEffect(() => {
@@ -48,17 +60,6 @@ export default function LessonPage() {
     };
   }, [reset]);
 
-  if (isLoading || !lesson || !me) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg-primary)]">
-        <div className="h-10 w-10 rounded-full border-4 border-[var(--duo-green)] border-t-transparent animate-spin" />
-        <p className="text-sm font-extrabold text-[var(--text-secondary)]">
-          Preparing your lesson...
-        </p>
-      </div>
-    );
-  }
-
   if (isError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg-primary)] p-6 text-center">
@@ -72,5 +73,17 @@ export default function LessonPage() {
     );
   }
 
+  if (isLoading || !lesson || !me) {
+    return <LessonLoadingFallback />;
+  }
+
   return <LessonPlayer />;
+}
+
+export default function LessonPage() {
+  return (
+    <Suspense fallback={<LessonLoadingFallback />}>
+      <LessonPageInner />
+    </Suspense>
+  );
 }
