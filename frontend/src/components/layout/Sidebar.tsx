@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { clearToken } from "@/lib/auth-token";
+import { OwlMascot } from "@/components/ui";
 
 interface NavItem {
   href: string;
@@ -37,9 +38,9 @@ export function Sidebar() {
         <div>
           <Link
             href="/learn"
-            className="mb-8 flex items-center justify-center lg:justify-start gap-3 px-3"
+            className="mb-8 flex items-center justify-center lg:justify-start gap-2.5 px-3"
           >
-            <span className="text-3xl leading-none">🦉</span>
+            <OwlMascot mood="happy" size={38} />
             <span className="hidden lg:inline text-2xl font-black tracking-tight text-[var(--duo-green)]">
               duoclone
             </span>
