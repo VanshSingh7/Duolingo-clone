@@ -5,12 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import app.models  # noqa: F401  (registers tables)
 from app.config import settings
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
+from app.seed import run_seed
 
 
 @asynccontextmanager
 async def lifespan(_):
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        run_seed(db)
     yield
 
 
