@@ -9,12 +9,8 @@ import { MultipleChoiceExercise } from "@/components/lesson/MultipleChoiceExerci
 import { TranslateBankExercise } from "@/components/lesson/TranslateBankExercise";
 import { TypeAnswerExercise } from "@/components/lesson/TypeAnswerExercise";
 import { Button, ProgressBar } from "@/components/ui";
-import { useLessonStore, type ExerciseGradeFn } from "@/stores/lessonStore";
-
-const defaultStubGrader: ExerciseGradeFn = () => ({
-  correct: true,
-  correctAnswerDisplay: "",
-});
+import { gradeExercise } from "@/lib/grading";
+import { useLessonStore } from "@/stores/lessonStore";
 
 export function LessonPlayer() {
   const router = useRouter();
@@ -42,7 +38,7 @@ export function LessonPlayer() {
       if (e.key !== "Enter") return;
       if (status === "playing" && canCheck) {
         e.preventDefault();
-        submitCheck(defaultStubGrader);
+        submitCheck(gradeExercise);
       } else if (status === "feedback") {
         e.preventDefault();
         continueNext();
@@ -99,6 +95,12 @@ export function LessonPlayer() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-4 sm:px-6">
         {currentExercise ? (
           <div key={`${index}-${currentExercise.id}`}>
+            {index >= initialTotal ? (
+              <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--duo-gold)]/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-[var(--duo-orange-shadow)]">
+                <span>🔁</span>
+                <span>Previous mistake — let&apos;s try again</span>
+              </div>
+            ) : null}
             {currentExercise.payload.type === "multiple_choice" ? (
               <MultipleChoiceExercise
                 payload={currentExercise.payload}
@@ -153,7 +155,7 @@ export function LessonPlayer() {
               variant="primary"
               size="lg"
               disabled={!canCheck || status !== "playing"}
-              onClick={() => submitCheck(defaultStubGrader)}
+              onClick={() => submitCheck(gradeExercise)}
               className="min-w-[140px]"
             >
               Check
