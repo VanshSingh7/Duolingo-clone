@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FeedbackBar } from "@/components/lesson/FeedbackBar";
+import { MatchPairsExercise } from "@/components/lesson/MatchPairsExercise";
 import { MultipleChoiceExercise } from "@/components/lesson/MultipleChoiceExercise";
 import { TranslateBankExercise } from "@/components/lesson/TranslateBankExercise";
 import { Button, ProgressBar } from "@/components/ui";
@@ -104,6 +105,12 @@ export function LessonPlayer() {
               />
             ) : currentExercise.payload.type === "translate_bank" ? (
               <TranslateBankExercise
+                payload={currentExercise.payload}
+                disabled={status !== "playing"}
+                onAnswerChange={setDraftAnswer}
+              />
+            ) : currentExercise.payload.type === "match_pairs" ? (
+              <MatchPairsExercise
                 payload={currentExercise.payload}
                 disabled={status !== "playing"}
                 onAnswerChange={setDraftAnswer}
