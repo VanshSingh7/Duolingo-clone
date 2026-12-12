@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import app.models  # noqa: F401  (registers tables)
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.routers import auth, course, me
+from app.routers import auth, course, lessons, me
 from app.seed import run_seed
 
 
@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(me.router)
 app.include_router(course.router)
+app.include_router(lessons.router)
 
 
 @app.get("/health")
