@@ -10,11 +10,13 @@ from app.models.progress import DailyXP, UserLessonAttempt, UserSkillProgress
 from app.models.user import User
 from app.schemas.exercise import parse_exercise_payload
 from app.schemas.lesson import (
+    AchievementOut,
     ExerciseOut,
     LessonCompleteRequest,
     LessonCompleteResponse,
     LessonResponse,
 )
+from app.services.achievements import evaluate_achievements
 from app.services.grading import grade_exercise
 from app.services.hearts import MAX_HEARTS, consume_hearts, refresh_hearts
 from app.services.streak import update_streak
@@ -166,6 +168,11 @@ def complete_lesson(
             duration_sec=body.duration_sec,
         )
     )
+    db.flush()
+
+    unlocked = evaluate_achievements(
+        db, current_user, last_lesson_mistakes=mistakes
+    )
 
     db.commit()
     db.refresh(current_user)
@@ -188,5 +195,13 @@ def complete_lesson(
         gems=current_user.gems,
         level_completed=progress.level_completed,
         crowns=progress.crowns,
-        newly_unlocked_achievements=[],
+        newly_unlocked_achievements=[
+            AchievementOut(
+                code=ach.code,
+                title=ach.title,
+                description=ach.description,
+                icon=ach.icon,
+            )
+            for ach in unlocked
+        ],
     )
