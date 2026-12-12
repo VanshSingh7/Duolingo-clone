@@ -150,3 +150,42 @@ export interface HeartRefillResponse {
   gems: number;
   gems_spent: number;
 }
+
+export interface AnswerSubmission {
+  exercise_id: number;
+  answer: unknown;
+}
+
+export interface LessonCompleteRequest {
+  answers: AnswerSubmission[];
+  duration_sec: number;
+  practice?: boolean;
+}
+
+export interface AchievementOut {
+  code: string;
+  title: string;
+  description: string;
+  icon: string;
+}
+
+export interface LessonCompleteResponse {
+  lesson_id: number;
+  xp_earned: number;
+  base_xp: number;
+  bonus_xp: number;
+  gems_earned: number;
+  mistakes: number;
+  correct_count: number;
+  total_attempts: number;
+  accuracy: number;
+  hearts: number;
+  hearts_lost: number;
+  streak_count: number;
+  xp_total: number;
+  today_xp: number;
+  gems: number;
+  level_completed: number;
+  crowns: number;
+  newly_unlocked_achievements: AchievementOut[];
+}

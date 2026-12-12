@@ -2,6 +2,8 @@ import { getToken } from "./auth-token";
 import type {
   CoursePathResponse,
   HeartRefillResponse,
+  LessonCompleteRequest,
+  LessonCompleteResponse,
   LessonResponse,
   MeResponse,
   TokenResponse,
@@ -89,5 +91,15 @@ export function fetchLesson(lessonId: number): Promise<LessonResponse> {
 export function refillHearts(): Promise<HeartRefillResponse> {
   return apiFetch<HeartRefillResponse>("/hearts/refill", {
     method: "POST",
+  });
+}
+
+export function completeLesson(
+  lessonId: number,
+  body: LessonCompleteRequest
+): Promise<LessonCompleteResponse> {
+  return apiFetch<LessonCompleteResponse>(`/lessons/${lessonId}/complete`, {
+    method: "POST",
+    body: JSON.stringify(body),
   });
 }
