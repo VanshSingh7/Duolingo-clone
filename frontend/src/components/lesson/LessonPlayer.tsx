@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FeedbackBar } from "@/components/lesson/FeedbackBar";
+import { MultipleChoiceExercise } from "@/components/lesson/MultipleChoiceExercise";
 import { Button, ProgressBar } from "@/components/ui";
 import { useLessonStore, type ExerciseGradeFn } from "@/stores/lessonStore";
 
@@ -24,6 +25,7 @@ export function LessonPlayer() {
     canCheck,
     lastResult,
     status,
+    setDraftAnswer,
     submitCheck,
     continueNext,
     reset,
@@ -92,13 +94,23 @@ export function LessonPlayer() {
       {/* Main exercise viewport */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-4 sm:px-6">
         {currentExercise ? (
-          <div className="rounded-3xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-6 text-center">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-              {lesson.skill_title} • Level {lesson.level_index}
-            </p>
-            <p className="mt-2 text-lg font-extrabold text-[var(--text-primary)]">
-              Exercise #{currentExercise.position} ({currentExercise.type})
-            </p>
+          <div key={`${index}-${currentExercise.id}`}>
+            {currentExercise.payload.type === "multiple_choice" ? (
+              <MultipleChoiceExercise
+                payload={currentExercise.payload}
+                disabled={status !== "playing"}
+                onAnswerChange={setDraftAnswer}
+              />
+            ) : (
+              <div className="rounded-3xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-6 text-center">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  {lesson.skill_title} • Level {lesson.level_index}
+                </p>
+                <p className="mt-2 text-lg font-extrabold text-[var(--text-primary)]">
+                  Exercise #{currentExercise.position} ({currentExercise.type})
+                </p>
+              </div>
+            )}
           </div>
         ) : null}
       </main>
