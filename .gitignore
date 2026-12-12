@@ -1,0 +1,16 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+backend/app.db
+backend/*.db-wal
+backend/*.db-shm
+.env
+
+# node
+node_modules/
+.next/
+frontend/.env.local
+
+# local planning
+PLAN.md
