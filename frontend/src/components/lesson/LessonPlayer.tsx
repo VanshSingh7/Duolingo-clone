@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FeedbackBar } from "@/components/lesson/FeedbackBar";
 import { FillBlankExercise } from "@/components/lesson/FillBlankExercise";
+import { LessonComplete } from "@/components/lesson/LessonComplete";
 import { MatchPairsExercise } from "@/components/lesson/MatchPairsExercise";
 import { MultipleChoiceExercise } from "@/components/lesson/MultipleChoiceExercise";
 import { TranslateBankExercise } from "@/components/lesson/TranslateBankExercise";
@@ -49,6 +50,10 @@ export function LessonPlayer() {
   }, [status, canCheck, submitCheck, continueNext]);
 
   if (!lesson) return null;
+
+  if (status === "complete") {
+    return <LessonComplete />;
+  }
 
   function handleClose() {
     reset();
