@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { FeedbackBar } from "@/components/lesson/FeedbackBar";
 import { Button, ProgressBar } from "@/components/ui";
 import { useLessonStore, type ExerciseGradeFn } from "@/stores/lessonStore";
 
@@ -21,8 +22,10 @@ export function LessonPlayer() {
     hearts,
     practiceMode,
     canCheck,
+    lastResult,
     status,
     submitCheck,
+    continueNext,
     reset,
   } = useLessonStore();
 
@@ -34,11 +37,14 @@ export function LessonPlayer() {
       if (status === "playing" && canCheck) {
         e.preventDefault();
         submitCheck(defaultStubGrader);
+      } else if (status === "feedback") {
+        e.preventDefault();
+        continueNext();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [status, canCheck, submitCheck]);
+  }, [status, canCheck, submitCheck, continueNext]);
 
   if (!lesson) return null;
 
@@ -97,23 +103,27 @@ export function LessonPlayer() {
         ) : null}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t-2 border-[var(--border-color)] bg-[var(--bg-primary)]">
-        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <Button variant="outline" size="md" onClick={handleClose}>
-            Quit
-          </Button>
-          <Button
-            variant="primary"
-            size="lg"
-            disabled={!canCheck || status !== "playing"}
-            onClick={() => submitCheck(defaultStubGrader)}
-            className="min-w-[140px]"
-          >
-            Check
-          </Button>
-        </div>
-      </footer>
+      {/* Footer / Feedback */}
+      {status === "feedback" && lastResult ? (
+        <FeedbackBar result={lastResult} onContinue={continueNext} />
+      ) : (
+        <footer className="border-t-2 border-[var(--border-color)] bg-[var(--bg-primary)]">
+          <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+            <Button variant="outline" size="md" onClick={handleClose}>
+              Quit
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={!canCheck || status !== "playing"}
+              onClick={() => submitCheck(defaultStubGrader)}
+              className="min-w-[140px]"
+            >
+              Check
+            </Button>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
