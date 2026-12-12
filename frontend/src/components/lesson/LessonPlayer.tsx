@@ -7,6 +7,7 @@ import { FillBlankExercise } from "@/components/lesson/FillBlankExercise";
 import { MatchPairsExercise } from "@/components/lesson/MatchPairsExercise";
 import { MultipleChoiceExercise } from "@/components/lesson/MultipleChoiceExercise";
 import { TranslateBankExercise } from "@/components/lesson/TranslateBankExercise";
+import { TypeAnswerExercise } from "@/components/lesson/TypeAnswerExercise";
 import { Button, ProgressBar } from "@/components/ui";
 import { useLessonStore, type ExerciseGradeFn } from "@/stores/lessonStore";
 
@@ -122,13 +123,16 @@ export function LessonPlayer() {
                 disabled={status !== "playing"}
                 onAnswerChange={setDraftAnswer}
               />
+            ) : currentExercise.payload.type === "type_answer" ? (
+              <TypeAnswerExercise
+                payload={currentExercise.payload}
+                disabled={status !== "playing"}
+                onAnswerChange={setDraftAnswer}
+              />
             ) : (
               <div className="rounded-3xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-6 text-center">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                  {lesson.skill_title} • Level {lesson.level_index}
-                </p>
-                <p className="mt-2 text-lg font-extrabold text-[var(--text-primary)]">
-                  Exercise #{currentExercise.position} ({currentExercise.type})
+                <p className="text-sm font-bold text-[var(--text-secondary)]">
+                  Unsupported exercise type: {currentExercise.type}
                 </p>
               </div>
             )}
