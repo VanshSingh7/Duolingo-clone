@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FeedbackBar } from "@/components/lesson/FeedbackBar";
 import { MultipleChoiceExercise } from "@/components/lesson/MultipleChoiceExercise";
+import { TranslateBankExercise } from "@/components/lesson/TranslateBankExercise";
 import { Button, ProgressBar } from "@/components/ui";
 import { useLessonStore, type ExerciseGradeFn } from "@/stores/lessonStore";
 
@@ -97,6 +98,12 @@ export function LessonPlayer() {
           <div key={`${index}-${currentExercise.id}`}>
             {currentExercise.payload.type === "multiple_choice" ? (
               <MultipleChoiceExercise
+                payload={currentExercise.payload}
+                disabled={status !== "playing"}
+                onAnswerChange={setDraftAnswer}
+              />
+            ) : currentExercise.payload.type === "translate_bank" ? (
+              <TranslateBankExercise
                 payload={currentExercise.payload}
                 disabled={status !== "playing"}
                 onAnswerChange={setDraftAnswer}
