@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f7f7;
+  --bg-card: #ffffff;
+  --bg-hover: #f2f4f6;
+  --border-color: #e5e5e5;
+  --border-strong: #cecece;
+  --text-primary: #3c3c3c;
+  --text-secondary: #777777;
+  --text-muted: #afafaf;
+
+  --duo-green: #58cc02;
+  --duo-green-hover: #61e002;
+  --duo-green-shadow: #58a700;
+  --duo-green-soft: #d7ffb8;
+  --duo-green-text: #46a302;
+  --duo-blue: #1cb0f6;
+  --duo-blue-shadow: #1899d6;
+  --duo-blue-soft: #ddf4ff;
+  --duo-blue-border: #84d8ff;
+  --duo-blue-text: #1899d6;
+  --duo-gold: #ffc800;
+  --duo-gold-shadow: #e5a500;
+  --duo-orange: #ff9600;
+  --duo-orange-shadow: #cc7800;
+  --duo-red: #ff4b4b;
+  --duo-red-shadow: #ea2b2b;
+  --duo-red-soft: #ffdfe0;
+  --duo-red-text: #ea2b2b;
+  --duo-purple: #ce82ff;
+  --duo-purple-shadow: #a568cc;
+  --duo-locked: #e5e5e5;
+  --duo-locked-shadow: #afafaf;
+}
+
+.dark {
+  --bg-primary: #131f24;
+  --bg-secondary: #1a2a32;
+  --bg-card: #202f36;
+  --bg-hover: #273942;
+  --border-color: #37464f;
+  --border-strong: #465a66;
+  --text-primary: #f1f7fa;
+  --text-secondary: #a8bec9;
+  --text-muted: #6f8692;
+
+  --duo-green-soft: #1b3812;
+  --duo-green-text: #89e219;
+  --duo-blue-soft: #123345;
+  --duo-blue-border: #256f94;
+  --duo-blue-text: #58c7ff;
+  --duo-red-soft: #431c1e;
+  --duo-red-text: #ff7a7a;
+  --duo-locked: #37464f;
+  --duo-locked-shadow: #243038;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-card);
+  --color-border: var(--border-color);
+  --color-duo-green: var(--duo-green);
+  --color-duo-blue: var(--duo-blue);
+  --color-duo-gold: var(--duo-gold);
+  --color-duo-orange: var(--duo-orange);
+  --color-duo-red: var(--duo-red);
+  --color-duo-purple: var(--duo-purple);
+  --font-sans: var(--font-nunito), "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes float-bounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
   }
 }
 
+@keyframes pulse-halo {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.15;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.95) translateY(6px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-float-bounce {
+  animation: float-bounce 1.8s ease-in-out infinite;
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 2.2s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.2s ease-out both;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
