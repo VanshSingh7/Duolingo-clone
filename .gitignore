@@ -14,3 +14,8 @@ frontend/.env.local
 
 # local planning
 PLAN.md
+
+
+# IDE configuration
+.vscode/
+.idea/
