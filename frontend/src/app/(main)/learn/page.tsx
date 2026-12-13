@@ -1,16 +1,18 @@
 "use client";
 
 import { PathView } from "@/components/path/PathView";
-import { Button } from "@/components/ui";
+import { Button, FlagIcon, ProgressBar } from "@/components/ui";
 import { useMe, useSwitchCourse } from "@/hooks/useMe";
 import { usePath } from "@/hooks/usePath";
+import { useHasToken } from "@/lib/auth-token";
 
 export default function LearnPage() {
+  const hasToken = useHasToken();
   const { data: me } = useMe();
   const switchCourseMutation = useSwitchCourse();
   const { data: path, isLoading, isFetching, isError, refetch } = usePath();
 
-  if (isLoading) {
+  if (!hasToken || isLoading) {
     return (
       <div className="flex flex-col gap-6 py-4">
         <div className="h-24 w-full animate-pulse rounded-3xl bg-[var(--bg-secondary)]" />
@@ -43,8 +45,12 @@ export default function LearnPage() {
     <div className="flex flex-col gap-6">
       {me && me.courses.length > 1 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xl leading-none">{path.course.flag}</span>
+          <div className="flex items-center gap-3">
+            <FlagIcon
+              lang={path.course.to_language}
+              fallback={path.course.flag}
+              size={28}
+            />
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
                 Active Course
@@ -65,13 +71,17 @@ export default function LearnPage() {
                   disabled={active || switchCourseMutation.isPending}
                   onClick={() => switchCourseMutation.mutate(course.id)}
                   className={[
-                    "flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer disabled:cursor-default",
+                    "flex items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer disabled:cursor-default",
                     active
                       ? "border-[var(--duo-green)] bg-[var(--duo-green-soft)] text-[var(--duo-green-shadow)]"
                       : "border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]",
                   ].join(" ")}
                 >
-                  <span>{course.flag}</span>
+                  <FlagIcon
+                    lang={course.to_language}
+                    fallback={course.flag}
+                    size={18}
+                  />
                   <span>{course.title}</span>
                 </button>
               );
@@ -81,6 +91,28 @@ export default function LearnPage() {
       ) : null}
 
       <div className={isFetching || switchCourseMutation.isPending ? "opacity-60 transition-opacity" : ""}>
+        {me ? (
+          <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 xl:hidden">
+            <span className="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">
+              Daily Goal
+            </span>
+            <div className="flex-1">
+              <ProgressBar
+                value={me.today_xp}
+                max={me.daily_goal_xp}
+                color={
+                  me.today_xp >= me.daily_goal_xp
+                    ? "var(--duo-green)"
+                    : "var(--duo-gold)"
+                }
+                heightClass="h-3"
+              />
+            </div>
+            <span className="text-xs font-black text-[var(--text-primary)]">
+              {me.today_xp}/{me.daily_goal_xp} XP
+            </span>
+          </div>
+        ) : null}
         <PathView path={path} />
       </div>
     </div>

@@ -12,29 +12,36 @@ export function PathView({ path }: { path: CoursePathResponse }) {
       .find((s) => s.state === "available")?.id ?? null;
 
   const unitOffsets = path.units.reduce<number[]>((acc, unit, idx) => {
-    const prevEnd = idx === 0 ? 0 : acc[idx - 1] + path.units[idx - 1].skills.length;
+    const prevEnd =
+      idx === 0 ? 0 : acc[idx - 1] + path.units[idx - 1].skills.length;
     acc.push(prevEnd);
     return acc;
   }, []);
 
   return (
-    <div className="flex flex-col gap-10 pb-12">
+    <div className="flex flex-col gap-10 pb-20">
       {path.units.map((unit, unitIdx) => (
         <section key={unit.id} className="flex flex-col gap-8">
           <UnitHeader unit={unit} />
 
-          <div className="relative flex flex-col items-center gap-7 py-2">
+          <div className="relative flex flex-col items-center gap-8 py-4">
             {unitIdx === 0 ? (
-              <div className="hidden sm:flex flex-col items-center gap-1 self-end mr-6 -mb-14 opacity-95">
-                <OwlMascot mood="cheering" size={72} />
-                <span className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--text-secondary)]">
-                  Keep going!
-                </span>
+              <div className="pointer-events-none hidden sm:flex flex-col items-center gap-2 absolute right-6 top-16 opacity-95">
+                <div className="relative rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-black text-[var(--text-primary)] shadow-sm">
+                  Let&apos;s learn!
+                  <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-[var(--border-color)] bg-[var(--bg-card)]" />
+                </div>
+                <OwlMascot mood="cheering" size={80} />
               </div>
-            ) : null}
+            ) : (
+              <div className="pointer-events-none hidden sm:flex flex-col items-center gap-1 absolute left-6 top-16 opacity-95">
+                <OwlMascot mood="happy" size={74} />
+              </div>
+            )}
+
             {unit.skills.map((skill, skillIdx) => {
               const globalIdx = unitOffsets[unitIdx] + skillIdx;
-              const offsetPx = Math.round(Math.sin(globalIdx * 1.15) * 64);
+              const offsetPx = Math.round(Math.sin(globalIdx * 1.15) * 48);
               return (
                 <SkillNode
                   key={skill.id}
