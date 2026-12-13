@@ -117,7 +117,7 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="hidden md:flex md:w-20 lg:w-64 shrink-0 flex-col justify-between border-r-2 border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-6">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-20 lg:w-64 shrink-0 flex-col justify-between overflow-y-auto border-r-2 border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-6">
         <div>
           <Link
             href="/learn"

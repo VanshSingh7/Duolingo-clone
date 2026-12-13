@@ -40,7 +40,7 @@ export function StatsPanel({ me }: { me?: MeResponse }) {
   const gems = me?.gems ?? 0;
 
   return (
-    <aside className="hidden xl:flex xl:w-[340px] shrink-0 flex-col gap-5 p-6">
+    <aside className="hidden xl:sticky xl:top-[62px] xl:flex xl:w-[340px] xl:self-start shrink-0 flex-col gap-5 p-6">
       {/* League Card */}
       <section className="rounded-3xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-5">
         <div className="flex items-center justify-between">
