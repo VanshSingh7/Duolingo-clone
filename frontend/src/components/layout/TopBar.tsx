@@ -94,10 +94,13 @@ export function TopBar({
 
         <div
           className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--duo-gold-shadow)]"
-          title="Total XP"
+          title={`Total XP (${me?.today_xp ?? 0}/${me?.daily_goal_xp ?? 20} today)`}
         >
           <span className="text-lg leading-none">⚡</span>
           <span>{me?.xp_total ?? 0}</span>
+          <span className="hidden md:inline rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-black text-[var(--duo-gold-shadow)]">
+            {me?.today_xp ?? 0}/{me?.daily_goal_xp ?? 20}
+          </span>
         </div>
 
         <div
