@@ -22,7 +22,7 @@ export function SpeakButton({
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
-    const check = () => setSupported(hasTtsSupport(lang));
+    const check = () => setSupported(hasTtsSupport());
     check();
 
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -33,7 +33,7 @@ export function SpeakButton({
     return () => {
       synth.removeEventListener?.("voiceschanged", check);
     };
-  }, [lang]);
+  }, []);
 
   if (!soundEnabled || !supported || !text.trim()) {
     return null;

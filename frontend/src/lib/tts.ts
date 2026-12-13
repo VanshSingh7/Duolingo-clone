@@ -29,16 +29,8 @@ export function findVoiceForLang(
   );
 }
 
-export function hasTtsSupport(lang?: string | null): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return false;
-  }
-  const voices = window.speechSynthesis.getVoices();
-  if (voices.length === 0) {
-    // Voices load asynchronously in some browsers; assume available until loaded
-    return true;
-  }
-  return findVoiceForLang(lang) !== null;
+export function hasTtsSupport(): boolean {
+  return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
 export function speakText(
@@ -46,17 +38,13 @@ export function speakText(
   lang?: string | null,
   rate = 0.95
 ): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+  if (!hasTtsSupport()) {
     return false;
   }
   const clean = text.trim();
   if (!clean) return false;
 
   const voice = findVoiceForLang(lang);
-  if (window.speechSynthesis.getVoices().length > 0 && !voice) {
-    return false;
-  }
-
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(clean);
   utterance.lang = resolveBcp47(lang);

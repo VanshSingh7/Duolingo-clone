@@ -15,8 +15,21 @@ import { gradeExercise } from "@/lib/grading";
 import type { ExerciseOut } from "@/lib/types";
 import { useLessonStore } from "@/stores/lessonStore";
 
+function inferLessonTargetLang(exercises: ExerciseOut[]): string | null {
+  for (const ex of exercises) {
+    const p = ex.payload;
+    if (p.type === "translate_bank" && p.target_lang) return p.target_lang;
+    if (p.type === "type_answer" && p.target_lang) return p.target_lang;
+    if (p.type === "fill_blank" && p.sentence_lang) return p.sentence_lang;
+    if (p.type === "match_pairs" && p.left_lang) return p.left_lang;
+    if (p.type === "multiple_choice" && p.prompt_lang) return p.prompt_lang;
+  }
+  return null;
+}
+
 function getFeedbackSpeech(
-  ex: ExerciseOut | undefined
+  ex: ExerciseOut | undefined,
+  courseLang: string | null
 ): { text: string; lang: string | null } {
   if (!ex) return { text: "", lang: null };
   const p = ex.payload;
@@ -24,22 +37,25 @@ function getFeedbackSpeech(
     case "translate_bank":
       return {
         text: p.correct_tokens.join(" "),
-        lang: p.target_lang ?? null,
+        lang: p.target_lang ?? courseLang,
       };
     case "type_answer":
       return {
         text: p.accepted_answers[0] ?? "",
-        lang: p.target_lang ?? null,
+        lang: p.target_lang ?? courseLang,
       };
     case "fill_blank":
       return {
         text: p.sentence.replace("___", p.correct_answer),
-        lang: p.sentence_lang ?? null,
+        lang: p.sentence_lang ?? courseLang,
       };
     case "multiple_choice":
+      if (p.prompt_lang) {
+        return { text: p.prompt, lang: p.prompt_lang };
+      }
       return {
-        text: p.prompt_lang ? p.prompt : "",
-        lang: p.prompt_lang ?? null,
+        text: p.choices[p.correct_index] ?? "",
+        lang: courseLang,
       };
     default:
       return { text: "", lang: null };
@@ -84,6 +100,11 @@ export function LessonPlayer() {
     return streak;
   }, [lesson, answersLog]);
 
+  const courseLang = useMemo(
+    () => (lesson ? inferLessonTargetLang(lesson.exercises) : null),
+    [lesson]
+  );
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Enter") return;
@@ -110,7 +131,7 @@ export function LessonPlayer() {
     router.push("/learn");
   }
 
-  const speech = getFeedbackSpeech(currentExercise);
+  const speech = getFeedbackSpeech(currentExercise, courseLang);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-primary)]">
