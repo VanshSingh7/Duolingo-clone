@@ -189,3 +189,22 @@ export interface LessonCompleteResponse {
   crowns: number;
   newly_unlocked_achievements: AchievementOut[];
 }
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: number;
+  username: string;
+  avatar: string | null;
+  weekly_xp: number;
+  xp_total: number;
+  streak_count: number;
+  is_current_user: boolean;
+}
+
+export interface LeaderboardResponse {
+  league: string;
+  period_start: string;
+  period_end: string;
+  current_user_rank: number | null;
+  entries: LeaderboardEntry[];
+}

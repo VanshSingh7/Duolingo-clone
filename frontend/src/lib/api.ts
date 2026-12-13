@@ -2,6 +2,7 @@ import { getToken } from "./auth-token";
 import type {
   CoursePathResponse,
   HeartRefillResponse,
+  LeaderboardResponse,
   LessonCompleteRequest,
   LessonCompleteResponse,
   LessonResponse,
@@ -102,4 +103,8 @@ export function completeLesson(
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function fetchLeaderboard(): Promise<LeaderboardResponse> {
+  return apiFetch<LeaderboardResponse>("/leaderboard");
 }
