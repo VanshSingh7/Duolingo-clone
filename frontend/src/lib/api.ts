@@ -7,6 +7,7 @@ import type {
   LessonCompleteResponse,
   LessonResponse,
   MeResponse,
+  ProfileResponse,
   TokenResponse,
 } from "./types";
 
@@ -107,4 +108,8 @@ export function completeLesson(
 
 export function fetchLeaderboard(): Promise<LeaderboardResponse> {
   return apiFetch<LeaderboardResponse>("/leaderboard");
+}
+
+export function fetchProfile(): Promise<ProfileResponse> {
+  return apiFetch<ProfileResponse>("/profile");
 }

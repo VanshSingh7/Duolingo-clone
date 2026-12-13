@@ -208,3 +208,32 @@ export interface LeaderboardResponse {
   current_user_rank: number | null;
   entries: LeaderboardEntry[];
 }
+
+export interface ProfileAchievement {
+  code: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  unlocked_at: string | null;
+}
+
+export interface ProfileResponse {
+  user_id: number;
+  username: string;
+  email: string | null;
+  auth_provider: string;
+  avatar: string | null;
+  created_at: string;
+  xp_total: number;
+  today_xp: number;
+  gems: number;
+  daily_goal_xp: number;
+  streak_count: number;
+  hearts: number;
+  max_hearts: number;
+  lessons_completed: number;
+  total_crowns: number;
+  active_course: CourseSummary | null;
+  achievements: ProfileAchievement[];
+}
