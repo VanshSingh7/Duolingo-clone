@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: duoclone-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: DATABASE_URL
+        # On free tier without a persistent disk, use sqlite:///./app.db (re-seeds on startup).
+        # With a Render persistent disk mounted at /var/data, set sqlite:////var/data/app.db.
+        value: sqlite:///./app.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: CORS_ORIGINS
+        value: http://localhost:3000

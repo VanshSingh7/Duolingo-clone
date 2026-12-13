@@ -1,9 +1,16 @@
+from pathlib import Path
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import settings
 
 is_sqlite = settings.database_url.startswith("sqlite")
+
+if is_sqlite and settings.database_url not in ("sqlite://", "sqlite:///:memory:"):
+    db_path_str = settings.database_url.removeprefix("sqlite:///")
+    if db_path_str and db_path_str != ":memory:":
+        Path(db_path_str).parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
     settings.database_url,
