@@ -7,6 +7,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button, OwlMascot, useToastStore } from "@/components/ui";
 import { ME_QUERY_KEY } from "@/hooks/useMe";
 import { PATH_QUERY_KEY } from "@/hooks/usePath";
+import {
+  getAchievementEmoji,
+  showAchievementToasts,
+} from "@/lib/achievements";
 import { ApiError, completeLesson } from "@/lib/api";
 import type { LessonCompleteResponse } from "@/lib/types";
 import { useLessonStore } from "@/stores/lessonStore";
@@ -49,19 +53,12 @@ export function LessonComplete() {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
 
       confetti({
-        particleCount: 90,
-        spread: 75,
+        particleCount: 100,
+        spread: 80,
         origin: { y: 0.6 },
       });
 
-      for (const ach of data.newly_unlocked_achievements) {
-        pushToast({
-          title: `Achievement Unlocked: ${ach.title}`,
-          description: ach.description,
-          icon: "🏆",
-          variant: "success",
-        });
-      }
+      showAchievementToasts(data.newly_unlocked_achievements, pushToast);
     },
     onError: (err) => {
       setErrorMsg(
@@ -85,22 +82,24 @@ export function LessonComplete() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg-primary)] px-4 py-10">
-      <div className="w-full max-w-lg rounded-3xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-8 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex justify-center">
-          <OwlMascot mood="cheering" size={96} />
+      <div className="w-full max-w-lg text-center">
+        <div className="mx-auto mb-3 flex justify-center">
+          <div className="rounded-full bg-amber-400/15 p-4">
+            <OwlMascot mood="cheering" size={112} />
+          </div>
         </div>
 
         <h1 className="text-3xl font-black text-[var(--duo-gold-shadow)]">
-          {practiceMode ? "Practice Complete!" : "Lesson Complete!"}
+          {practiceMode ? "Practice complete!" : "Lesson complete!"}
         </h1>
         <p className="mt-1.5 text-sm font-bold text-[var(--text-secondary)]">
           {lesson?.skill_title} • Level {lesson?.level_index}
         </p>
 
         {mutation.isPending && !result ? (
-          <div className="my-8 flex flex-col items-center gap-3">
-            <div className="h-8 w-8 rounded-full border-4 border-[var(--duo-green)] border-t-transparent animate-spin" />
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="my-10 flex flex-col items-center gap-3">
+            <div className="h-9 w-9 rounded-full border-4 border-[var(--duo-green)] border-t-transparent animate-spin" />
+            <p className="text-xs font-black uppercase tracking-wider text-[var(--text-muted)]">
               Saving your XP & streak...
             </p>
           </div>
@@ -122,31 +121,31 @@ export function LessonComplete() {
           </div>
         ) : result ? (
           <>
-            <div className="my-7 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border-2 border-[var(--duo-gold)] bg-amber-400/10 p-3.5">
-                <p className="text-[11px] font-black uppercase tracking-wider text-[var(--duo-gold-shadow)]">
+            <div className="my-8 grid grid-cols-3 gap-3">
+              <div className="overflow-hidden rounded-2xl border-2 border-[var(--duo-gold)] bg-[var(--bg-card)]">
+                <div className="bg-[var(--duo-gold)] py-1.5 text-[11px] font-black uppercase tracking-wider text-[#593a00]">
                   Total XP
-                </p>
-                <p className="mt-1 text-2xl font-black text-[var(--text-primary)]">
-                  +{result.xp_earned}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border-2 border-[var(--duo-green)] bg-[var(--duo-green-soft)] p-3.5">
-                <p className="text-[11px] font-black uppercase tracking-wider text-[var(--duo-green-shadow)]">
-                  Accuracy
-                </p>
-                <p className="mt-1 text-2xl font-black text-[var(--text-primary)]">
-                  {result.accuracy}%
+                </div>
+                <p className="py-3.5 text-2xl font-black text-[var(--duo-gold-shadow)]">
+                  ⚡ {result.xp_earned}
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[var(--duo-blue)] bg-[var(--duo-blue-soft)] p-3.5">
-                <p className="text-[11px] font-black uppercase tracking-wider text-[var(--duo-blue-shadow)]">
-                  Time
+              <div className="overflow-hidden rounded-2xl border-2 border-[var(--duo-green)] bg-[var(--bg-card)]">
+                <div className="bg-[var(--duo-green)] py-1.5 text-[11px] font-black uppercase tracking-wider text-white">
+                  {result.accuracy === 100 ? "Perfect" : "Accuracy"}
+                </div>
+                <p className="py-3.5 text-2xl font-black text-[var(--duo-green)]">
+                  🎯 {result.accuracy}%
                 </p>
-                <p className="mt-1 text-2xl font-black text-[var(--text-primary)]">
-                  {formatDuration(durationSec)}
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border-2 border-[var(--duo-blue)] bg-[var(--bg-card)]">
+                <div className="bg-[var(--duo-blue)] py-1.5 text-[11px] font-black uppercase tracking-wider text-white">
+                  Committed
+                </div>
+                <p className="py-3.5 text-2xl font-black text-[var(--duo-blue)]">
+                  ⏱ {formatDuration(durationSec)}
                 </p>
               </div>
             </div>
@@ -161,7 +160,9 @@ export function LessonComplete() {
                     key={ach.code}
                     className="flex items-center gap-3 rounded-2xl border-2 border-[var(--duo-gold)] bg-[var(--bg-secondary)] px-4 py-2.5"
                   >
-                    <span className="text-xl">🏆</span>
+                    <span className="text-xl">
+                      {getAchievementEmoji(ach.icon)}
+                    </span>
                     <div>
                       <p className="text-sm font-black text-[var(--text-primary)]">
                         {ach.title}
