@@ -154,6 +154,7 @@ export interface HeartRefillResponse {
 export interface AnswerSubmission {
   exercise_id: number;
   answer: unknown;
+  pre_refill?: boolean;
 }
 
 export interface LessonCompleteRequest {

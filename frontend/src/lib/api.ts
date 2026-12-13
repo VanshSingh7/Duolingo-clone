@@ -90,9 +90,10 @@ export function fetchLesson(lessonId: number): Promise<LessonResponse> {
   return apiFetch<LessonResponse>(`/lessons/${lessonId}`);
 }
 
-export function refillHearts(): Promise<HeartRefillResponse> {
+export function refillHearts(midLesson = false): Promise<HeartRefillResponse> {
   return apiFetch<HeartRefillResponse>("/hearts/refill", {
     method: "POST",
+    body: JSON.stringify({ mid_lesson: midLesson }),
   });
 }
 

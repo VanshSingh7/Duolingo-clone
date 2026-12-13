@@ -162,6 +162,10 @@ export const useLessonStore = create<LessonState>((set, get) => ({
   restoreFullHearts: () =>
     set((state) => ({
       hearts: state.maxHearts,
+      answersLog: state.answersLog.map((entry) => ({
+        ...entry,
+        pre_refill: true,
+      })),
       status: state.index >= state.queue.length ? "complete" : "playing",
       currentAnswer: null,
       canCheck: false,

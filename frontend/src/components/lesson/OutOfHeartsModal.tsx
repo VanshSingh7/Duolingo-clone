@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, Modal, OwlMascot, useToastStore } from "@/components/ui";
 import { ME_QUERY_KEY, useMe } from "@/hooks/useMe";
 import { ApiError, refillHearts } from "@/lib/api";
+import type { MeResponse } from "@/lib/types";
 import { useLessonStore } from "@/stores/lessonStore";
 
 const REFILL_COST_GEMS = 350;
@@ -17,9 +18,20 @@ export function OutOfHeartsModal({ onQuit }: { onQuit: () => void }) {
   const [error, setError] = useState<string | null>(null);
 
   const refillMutation = useMutation({
-    mutationFn: refillHearts,
+    mutationFn: () => refillHearts(true),
     onSuccess: (res) => {
       setError(null);
+      queryClient.setQueryData<MeResponse>(ME_QUERY_KEY, (prev) =>
+        prev
+          ? {
+              ...prev,
+              hearts: res.hearts,
+              max_hearts: res.max_hearts,
+              gems: res.gems,
+              next_heart_in_sec: null,
+            }
+          : prev
+      );
       queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
       restoreFullHearts();
       pushToast({

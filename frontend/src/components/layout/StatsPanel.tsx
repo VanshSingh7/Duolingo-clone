@@ -13,7 +13,7 @@ export function StatsPanel({ me }: { me?: MeResponse }) {
   const pushToast = useToastStore((s) => s.push);
 
   const refillMutation = useMutation({
-    mutationFn: refillHearts,
+    mutationFn: () => refillHearts(false),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
       pushToast({

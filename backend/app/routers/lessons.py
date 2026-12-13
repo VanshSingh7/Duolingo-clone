@@ -91,6 +91,7 @@ def complete_lesson(
 
     correct_count = 0
     mistakes = 0
+    mistakes_after_refill = 0
     for item in body.answers:
         payload = payload_by_ex_id.get(item.exercise_id)
         if payload is None:
@@ -102,6 +103,8 @@ def complete_lesson(
             correct_count += 1
         else:
             mistakes += 1
+            if not item.pre_refill:
+                mistakes_after_refill += 1
 
     total_attempts = len(body.answers)
     accuracy = round((correct_count / total_attempts) * 100) if total_attempts else 100
@@ -115,8 +118,8 @@ def complete_lesson(
         bonus_xp = 0
         gems_earned = 5
     else:
-        hearts_lost = min(current_user.hearts, mistakes)
-        consume_hearts(current_user, mistakes)
+        hearts_lost = min(current_user.hearts, mistakes_after_refill)
+        consume_hearts(current_user, mistakes_after_refill)
         base_xp = 15
         bonus_xp = 5 if mistakes == 0 else 0
         gems_earned = 10 if mistakes == 0 else 5

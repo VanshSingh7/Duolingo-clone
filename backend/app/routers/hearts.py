@@ -5,7 +5,7 @@ from app.core.clock import utcnow
 from app.database import get_db
 from app.deps import get_current_user
 from app.models.user import User
-from app.schemas.gamification import HeartRefillResponse
+from app.schemas.gamification import HeartRefillRequest, HeartRefillResponse
 from app.services.hearts import MAX_HEARTS, REFILL_COST_GEMS, refresh_hearts
 
 router = APIRouter(prefix="/hearts", tags=["hearts"])
@@ -13,12 +13,14 @@ router = APIRouter(prefix="/hearts", tags=["hearts"])
 
 @router.post("/refill", response_model=HeartRefillResponse)
 def refill_hearts(
+    body: HeartRefillRequest | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> HeartRefillResponse:
     """Refill hearts to full in exchange for gems."""
+    req = body or HeartRefillRequest()
     refresh_hearts(current_user)
-    if current_user.hearts >= MAX_HEARTS:
+    if not req.mid_lesson and current_user.hearts >= MAX_HEARTS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Hearts are already full",

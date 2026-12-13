@@ -12,7 +12,7 @@ import {
   showAchievementToasts,
 } from "@/lib/achievements";
 import { ApiError, completeLesson } from "@/lib/api";
-import type { LessonCompleteResponse } from "@/lib/types";
+import type { LessonCompleteResponse, MeResponse } from "@/lib/types";
 import { useLessonStore } from "@/stores/lessonStore";
 
 function formatDuration(sec: number): string {
@@ -47,6 +47,18 @@ export function LessonComplete() {
     },
     onSuccess: (data) => {
       setResult(data);
+      queryClient.setQueryData<MeResponse>(ME_QUERY_KEY, (prev) =>
+        prev
+          ? {
+              ...prev,
+              hearts: data.hearts,
+              xp_total: data.xp_total,
+              today_xp: data.today_xp,
+              gems: data.gems,
+              streak_count: data.streak_count,
+            }
+          : prev
+      );
       queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: PATH_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });

@@ -25,6 +25,7 @@ class LessonResponse(BaseModel):
 class AnswerSubmission(BaseModel):
     exercise_id: int
     answer: Any
+    pre_refill: bool = False
 
 
 class LessonCompleteRequest(BaseModel):

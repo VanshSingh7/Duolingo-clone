@@ -53,6 +53,10 @@ class ProfileResponse(BaseModel):
     achievements: list[ProfileAchievement]
 
 
+class HeartRefillRequest(BaseModel):
+    mid_lesson: bool = False
+
+
 class HeartRefillResponse(BaseModel):
     hearts: int
     max_hearts: int
