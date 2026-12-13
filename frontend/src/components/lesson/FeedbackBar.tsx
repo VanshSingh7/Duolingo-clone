@@ -1,5 +1,6 @@
 "use client";
 
+import { SpeakButton } from "@/components/lesson/SpeakButton";
 import { Button } from "@/components/ui";
 import type { FeedbackResult } from "@/stores/lessonStore";
 
@@ -45,7 +46,13 @@ export function FeedbackBar({
               <p className="text-xl font-black">
                 {isCorrect ? "Great job!" : "Correct solution:"}
               </p>
-
+              {speakText && speakLang ? (
+                <SpeakButton
+                  text={speakText}
+                  lang={speakLang}
+                  label="Listen to solution"
+                />
+              ) : null}
             </div>
             {!isCorrect && result.correctAnswerDisplay ? (
               <p className="mt-0.5 text-base font-extrabold">

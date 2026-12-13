@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { SpeakButton } from "@/components/lesson/SpeakButton";
 import { OwlMascot } from "@/components/ui";
 import type { TypeAnswerPayload } from "@/lib/types";
 
@@ -58,8 +59,12 @@ export function TypeAnswerExercise({
         </p>
         <div className="mt-3 flex items-center gap-4">
           <OwlMascot mood="happy" size={64} className="shrink-0" />
-          <div className="rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-5 py-3.5 text-xl font-black text-[var(--text-primary)]">
-            {payload.prompt}
+          <div className="flex items-center gap-3 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-5 py-3.5 text-xl font-black text-[var(--text-primary)]">
+            <SpeakButton
+              text={payload.prompt}
+              lang={payload.prompt_lang ?? "en"}
+            />
+            <span>{payload.prompt}</span>
           </div>
         </div>
         {payload.hint ? (

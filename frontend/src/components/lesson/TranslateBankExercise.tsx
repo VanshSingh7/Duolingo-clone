@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SpeakButton } from "@/components/lesson/SpeakButton";
 import { OwlMascot } from "@/components/ui";
 import type { TranslateBankPayload } from "@/lib/types";
 
@@ -46,36 +47,41 @@ export function TranslateBankExercise({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-xs font-black uppercase tracking-wider text-[var(--duo-blue)]">
+        <h1 className="text-2xl font-black text-[var(--text-primary)] sm:text-[28px]">
           Write this in{" "}
           {payload.target_lang === "fr"
             ? "French"
             : payload.target_lang === "es"
               ? "Spanish"
               : "target language"}
-        </p>
+        </h1>
 
-        <div className="mt-3 flex items-center gap-4">
-          <OwlMascot mood="thinking" size={64} className="shrink-0" />
-          <div className="relative rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-5 py-3.5 text-lg font-extrabold text-[var(--text-primary)]">
-            {payload.prompt}
+        <div className="mt-4 flex items-center gap-4">
+          <OwlMascot mood="thinking" size={74} className="shrink-0" />
+          <div className="relative flex items-center gap-3 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] px-5 py-3.5 text-lg font-extrabold text-[var(--text-primary)]">
+            <span className="absolute -left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-[var(--border-color)] bg-[var(--bg-card)]" />
+            <SpeakButton
+              text={payload.prompt}
+              lang={payload.prompt_lang ?? "en"}
+            />
+            <span>{payload.prompt}</span>
           </div>
         </div>
         {payload.hint ? (
-          <p className="mt-2 text-sm font-semibold text-[var(--text-secondary)]">
+          <p className="mt-2 text-sm font-bold text-[var(--text-secondary)]">
             Hint: {payload.hint}
           </p>
         ) : null}
       </div>
 
-      {/* Answer tray */}
-      <div className="min-h-[84px] rounded-2xl border-2 border-b-4 border-[var(--border-color)] bg-[var(--bg-secondary)] p-3.5">
+      {/* Duolingo-style lined answer tray */}
+      <div className="min-h-[104px] border-y-2 border-[var(--border-color)] py-4">
         {selectedIndices.length === 0 ? (
-          <p className="py-3 text-center text-sm font-bold text-[var(--text-muted)]">
-            Tap words below to build your translation
+          <p className="py-4 text-center text-sm font-bold text-[var(--text-muted)]">
+            Tap words below to build your sentence
           </p>
         ) : (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {selectedIndices.map((bankIdx, trayPos) => (
               <button
                 key={`${trayPos}-${bankIdx}`}
@@ -86,7 +92,7 @@ export function TranslateBankExercise({
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => handleDropOnTray(trayPos)}
                 onClick={() => removeToken(trayPos)}
-                className="rounded-xl border-2 border-[var(--border-color)] border-b-4 border-b-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 py-2 text-sm font-extrabold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer disabled:cursor-default"
+                className="rounded-2xl border-2 border-[var(--border-color)] border-b-4 border-b-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2.5 text-sm font-extrabold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer disabled:cursor-default"
               >
                 {payload.word_bank[bankIdx]}
               </button>
@@ -106,7 +112,7 @@ export function TranslateBankExercise({
               disabled={disabled || picked}
               onClick={() => addToken(idx)}
               className={[
-                "rounded-xl border-2 px-4 py-2.5 text-sm font-extrabold transition-all",
+                "rounded-2xl border-2 px-4 py-2.5 text-sm font-extrabold transition-all",
                 picked
                   ? "border-transparent bg-[var(--border-color)] text-transparent select-none cursor-default"
                   : "border-[var(--border-color)] border-b-4 border-b-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:translate-y-[2px] cursor-pointer",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SpeakButton } from "@/components/lesson/SpeakButton";
 import type { FillBlankPayload } from "@/lib/types";
 
 export interface FillBlankExerciseProps {
@@ -35,7 +36,14 @@ export function FillBlankExercise({
       </div>
 
       <div className="rounded-3xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-6">
-        <p className="text-xl font-extrabold leading-relaxed text-[var(--text-primary)] sm:text-2xl">
+        <div className="flex items-start gap-3">
+          {payload.sentence_lang ? (
+            <SpeakButton
+              text={payload.sentence.replace("___", selected || "...")}
+              lang={payload.sentence_lang}
+            />
+          ) : null}
+          <p className="text-xl font-extrabold leading-relaxed text-[var(--text-primary)] sm:text-2xl">
           {parts[0]}
           <span
             className={[
@@ -49,6 +57,7 @@ export function FillBlankExercise({
           </span>
           {parts.slice(1).join("___")}
         </p>
+        </div>
 
         {payload.translation ? (
           <p className="mt-3 text-sm font-semibold text-[var(--text-secondary)]">

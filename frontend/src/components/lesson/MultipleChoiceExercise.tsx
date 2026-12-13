@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SpeakButton } from "@/components/lesson/SpeakButton";
 import type { MultipleChoicePayload } from "@/lib/types";
 
 export interface MultipleChoiceExerciseProps {
@@ -42,9 +43,14 @@ export function MultipleChoiceExercise({
         <p className="text-xs font-black uppercase tracking-wider text-[var(--duo-purple)]">
           Select the right meaning
         </p>
-        <h1 className="mt-1.5 text-2xl font-black text-[var(--text-primary)] sm:text-3xl">
-          {payload.prompt}
-        </h1>
+        <div className="mt-1.5 flex items-center gap-3">
+          {payload.prompt_lang ? (
+            <SpeakButton text={payload.prompt} lang={payload.prompt_lang} />
+          ) : null}
+          <h1 className="text-2xl font-black text-[var(--text-primary)] sm:text-3xl">
+            {payload.prompt}
+          </h1>
+        </div>
         {payload.hint ? (
           <p className="mt-1.5 text-sm font-semibold text-[var(--text-secondary)]">
             Hint: {payload.hint}
